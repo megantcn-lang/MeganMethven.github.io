@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" sizes="64x64" href="../favicon.png">
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Forestry workflow prototype</title>
+  <link rel="stylesheet" href="prototype.css">
+  <script defer src="prototype.js"></script>
+</head>
+<body>
+  <main id="stage" class="stage" aria-label="Interactive prototype">
+    <header class="workspace-header">
+      <h1 id="workspace-title"></h1>
+      <p>Interactive demo with fictional test data</p>
+    </header>
+  </main>
+  <div class="prototype-status" id="status" role="status"></div>
+  <dialog id="editor" aria-labelledby="editor-title"></dialog>
+  <template id="action-template">
+    <section class="workspace-pane" aria-label="Action log workspace">
+      <div class="toolbar">
+        <button class="primary action-add interaction-cue" type="button">Add action</button>
+        <button class="secondary action-multiple interaction-cue" type="button">Close multiple</button>
+        <button class="secondary action-summary interaction-cue" type="button">Action summary</button>
+        <label class="action-filter">
+          <span>Search actions</span>
+          <input id="action-search" type="search" placeholder="Search by farm or finding">
+        </label>
+      </div>
+      <div class="table-scroll" role="region" aria-label="Action log records" tabindex="0">
+        <table class="action-table">
+          <thead><tr><th>Actions</th><th>Status</th><th>Date raised</th><th>Due</th><th>Date closed</th><th>Group scheme</th><th>Region</th><th>Farm</th><th>Type</th><th>Finding</th><th>Action required</th></tr></thead>
+          <tbody id="action-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </template>
+  <template id="fmp-template">
+    <section class="workspace-pane fmp-home" aria-labelledby="concession-title">
+      <h2 id="concession-title">Test Site 1 concession</h2>
+      <button class="primary circle-link interaction-cue" type="button">Open Working Circles <span aria-hidden="true">→</span></button>
+    </section>
+    <section class="circle-register" id="circle-register" hidden>
+      <h2><button class="breadcrumb" type="button">‹ Concession</button> / Working Circles</h2>
+      <div class="register-table">
+        <div class="register-toolbar"><button class="primary interaction-cue" type="button" id="add-circle"><span aria-hidden="true">＋</span> Add</button></div>
+        <div class="table-scroll" role="region" aria-label="Working circles" tabindex="0">
+          <table>
+            <thead><tr><th>Action</th><th>Groupscheme</th><th>Id</th><th>Working Circle</th><th>Species Group</th><th>Product Group</th><th>Status</th></tr></thead>
+            <tbody id="circle-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </template>
+</body>
+</html>

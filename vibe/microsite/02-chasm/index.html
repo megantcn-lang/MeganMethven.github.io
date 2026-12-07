@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" sizes="64x64" href="../../../favicon.png">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fugiat Qui — Voluptate, Massa, Proident</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --base-blue:   #327ABC;
+    --dark-blue:   #203864;
+    --teal:        #6FCBD0;
+    --vibrant-blue:#6699FF;
+    --medium-blue: #2F5597;
+    --purple:      #7F36A3;
+    --orange:      #E74F40;
+  }
+
+  *,*::before,*::after{ margin:0; padding:0; box-sizing:border-box; }
+
+  html,body{
+    width:100%; height:100%;
+    background:#050912;
+    font-family:'Open Sans', sans-serif;
+    overflow:hidden;
+  }
+
+  /* ---------------- Page label ---------------- */
+  #page-label{
+    position:fixed;
+    top:30px; left:5%;
+    z-index:30;
+    pointer-events:none;
+  }
+  #page-label .eyebrow{
+    display:block;
+    font-size:12px; font-weight:700; letter-spacing:.24em; text-transform:uppercase;
+    color:var(--teal);
+    text-shadow:0 0 16px rgba(111,203,208,0.5);
+    margin-bottom:6px;
+  }
+  #page-label .headline{
+    display:block;
+    font-size:26px; font-weight:800; color:#fff;
+    text-shadow:0 0 20px rgba(0,0,0,0.6);
+  }
+
+  /* ---------------- Panels ---------------- */
+  #panels{
+    position:relative;
+    width:100%; height:100vh;
+    display:flex;
+  }
+  .panel{
+    position:relative;
+    flex:1 1 0;
+    min-width:0;
+    height:100%;
+    overflow:hidden;
+    cursor:pointer;
+    transition: flex-grow .6s cubic-bezier(.4,0,.2,1), flex-basis .6s cubic-bezier(.4,0,.2,1), opacity .4s ease;
+    border-right:1px solid rgba(255,255,255,0.12);
+  }
+  .panel:last-child{ border-right:none; }
+  #panels.hovering .panel{ flex-grow:1; }
+  #panels.hovering .panel.is-active{ flex-grow:2.6; }
+
+  /* Today's comet + 4 journey nodes benefit from more room than the
+     standard expansion, so it grows further than Yesterday/Tomorrow do —
+     but the other two stay visible rather than collapsing away. */
+  #panels.hovering .panel[data-key="today"].is-active{
+    flex-grow:4.2;
+  }
+
+  .panel-bg{
+    position:absolute; inset:0;
+    background-size:cover; background-position:center;
+    transform:scale(1.08);
+    transition: transform 1.4s cubic-bezier(.2,.7,.25,1), filter .6s ease;
+    filter:saturate(0.85) brightness(0.72);
+  }
+  .panel.is-active .panel-bg{ transform:scale(1); filter:saturate(1) brightness(0.6); }
+
+  .panel-scrim{
+    position:absolute; inset:0;
+    background:
+      linear-gradient(180deg, rgba(5,9,18,0.35) 0%, rgba(5,9,18,0.55) 55%, rgba(5,9,18,0.88) 100%);
+  }
+
+  .panel-inner{
+    position:relative;
+    z-index:2;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:flex-start;
+    padding: 130px 5% 64px;
+  }
+
+  .panel-icon{
+    width:64px; height:64px;
+    border:1.5px solid rgba(255,255,255,0.75);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:22px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter: blur(6px);
+    box-shadow:0 0 0 0 rgba(111,203,208,0);
+    transition: box-shadow .5s ease, border-color .5s ease, transform .5s ease;
+    flex-shrink:0;
+  }
+  .panel.is-active .panel-icon{
+    border-color: var(--teal);
+    box-shadow:0 0 26px rgba(111,203,208,0.55);
+    transform:scale(1.08);
+  }
+  .panel-icon svg{ width:28px; height:28px; fill:#fff; stroke:none; }
+
+  .panel-eyebrow{
+    font-size:13px; font-weight:800; letter-spacing:.26em; text-transform:uppercase;
+    color:rgba(255,255,255,0.65);
+    margin-bottom:8px;
+    white-space:nowrap;
+  }
+  .panel.is-active .panel-eyebrow{ color:var(--teal); }
+
+  .panel-title{
+    font-size:clamp(22px, 2.6vw, 40px);
+    font-weight:800;
+    color:#fff;
+    line-height:1.1;
+    margin-bottom:18px;
+    white-space:nowrap;
+  }
+
+  .panel-hint{
+    font-size:13px; font-weight:600; color:rgba(255,255,255,0.55);
+    letter-spacing:.05em;
+    opacity:1;
+    transition:opacity .3s ease;
+  }
+  .panel.is-active .panel-hint{ opacity:0; }
+
+  /* Rollover detail (shown while a panel is expanded) */
+  /* ---------------- Comet overlay (Today panel only) ----------------
+     comet-tail.webp shares the exact 1672x941 aspect ratio as the Today
+     background photo. To keep the 4 journey nodes glued to the correct
+     spot on the artwork at any panel width (panels go from a narrow
+     neutral column to a much wider active column), the image and its
+     nodes live inside a frame that is forced to that same aspect ratio
+     via CSS `aspect-ratio` + flex centering — never cropped, so a
+     percentage position always lands on the same point in the source
+     art, unlike `cover`, which crops a different amount depending on
+     the panel's current shape. */
+  .comet-stage{
+    position:absolute; inset:0;
+    z-index:1;
+    display:flex; align-items:flex-start; justify-content:center;
+    padding-top:8%;
+    pointer-events:none;
+  }
+  .comet-frame{
+    position:relative;
+    width:52%;
+    aspect-ratio:1672/941;
+  }
+  .comet-reveal{
+    position:absolute; inset:0;
+    opacity:0;
+    transition:opacity .6s ease .2s;
+  }
+  .panel.is-active .comet-reveal{ opacity:1; }
+  .comet-frame img{ width:100%; height:100%; object-fit:contain; }
+
+  .comet-node{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    display:flex; flex-direction:column; align-items:center;
+    pointer-events:auto;
+  }
+  .comet-node .dot{
+    width:8px; height:8px; border-radius:50%;
+    background:#fff;
+    box-shadow:0 0 10px 2px rgba(120,200,255,0.85), 0 0 0 3px rgba(120,200,255,0.25);
+    margin-bottom:6px;
+  }
+  .comet-node .label{
+    font-size:9px; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+    color:#fff;
+    text-shadow:0 0 8px rgba(0,0,0,0.8);
+    white-space:nowrap;
+  }
+  .comet-node .sub{
+    font-size:8px; font-weight:500; color:rgba(255,255,255,0.75);
+    text-shadow:0 0 6px rgba(0,0,0,0.8);
+    max-width:95px; text-align:center; white-space:normal;
+    margin-top:2px;
+    line-height:1.3;
+  }
+
+  /* "Impact Gap" sits in the gap between the two cliffs in the source
+     photo — positioned relative to the panel itself (matching how the
+     cover-fit background photo displays), independent of the comet
+     frame above, which is now much smaller and sits near the top. */
+  .gap-caption{
+    position:absolute;
+    z-index:1;
+    left:50%; top:60%;
+    transform:translate(-50%,-50%);
+    font-size:clamp(14px, 2vw, 26px);
+    font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+    color:#fff;
+    text-shadow:0 0 20px rgba(120,200,255,0.8), 0 0 40px rgba(120,200,255,0.4);
+    white-space:nowrap;
+  }
+
+  .panel-detail{
+    max-width:640px;
+    opacity:0;
+    transform:translateY(14px);
+    transition:opacity .5s ease .15s, transform .5s ease .15s;
+    pointer-events:none;
+  }
+  .panel.is-active .panel-detail{
+    opacity:1; transform:translateY(0);
+    pointer-events:auto;
+  }
+  .panel-detail p{
+    font-size:15px; line-height:1.6; color:rgba(255,255,255,0.88);
+    margin-bottom:16px;
+    max-width:540px;
+  }
+  .panel-detail ul{
+    list-style:none;
+    margin-bottom:18px;
+  }
+  .panel-detail li{
+    font-size:14px; line-height:1.5; color:rgba(255,255,255,0.82);
+    padding-left:18px;
+    position:relative;
+    margin-bottom:8px;
+  }
+  .panel-detail li::before{
+    content:'';
+    position:absolute; left:0; top:8px;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--teal);
+  }
+  .panel-expand-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+    color:#fff;
+    background:rgba(255,255,255,0.1);
+    border:1px solid rgba(255,255,255,0.4);
+    border-radius:999px;
+    padding:12px 22px;
+    cursor:pointer;
+    transition:background .25s, border-color .25s;
+  }
+  .panel-expand-btn:hover{ background:rgba(255,255,255,0.2); border-color:var(--teal); }
+
+  /* Collapsed side panels: fade the eyebrow/title down to compact, hide detail */
+  #panels.hovering .panel:not(.is-active) .panel-title{ font-size:20px; }
+  #panels.hovering .panel:not(.is-active) .panel-inner{ padding-left:6%; padding-right:6%; }
+
+  /* ---------------- Mobile: stack vertically, tap to expand ---------------- */
+  @media (max-width:820px){
+    #page-label{ top:18px; left:20px; }
+    #page-label .headline{ font-size:19px; }
+    #panels{ flex-direction:column; }
+    .panel{ border-right:none; border-bottom:1px solid rgba(255,255,255,0.12); }
+    #panels.hovering .panel.is-active{ flex-grow:3.2; }
+    .panel-inner{ padding:26px 7% 30px; }
+    .panel-title{ font-size:22px; white-space:normal; }
+    .panel-detail{ max-width:100%; }
+  }
+
+  /* ---------------- Full detail modal ---------------- */
+  #detail-modal{
+    position:fixed; inset:0;
+    z-index:50;
+    display:flex; align-items:center; justify-content:center;
+    padding:40px;
+    background:rgba(4,7,14,0.8);
+    backdrop-filter: blur(6px);
+    opacity:0; pointer-events:none;
+    transition:opacity .35s ease;
+  }
+  #detail-modal.open{ opacity:1; pointer-events:auto; }
+  #detail-card{
+    position:relative;
+    width:100%; max-width:820px; max-height:86vh;
+    overflow-y:auto;
+    background:linear-gradient(160deg, rgba(32,56,100,0.92), rgba(10,14,26,0.96));
+    border:1px solid rgba(255,255,255,0.14);
+    border-radius:18px;
+    box-shadow:0 40px 100px -20px rgba(0,0,0,0.6);
+    padding:52px 56px;
+    transform:translateY(18px);
+    transition:transform .35s ease;
+  }
+  #detail-modal.open #detail-card{ transform:translateY(0); }
+  #detail-close{
+    position:absolute; top:22px; right:22px;
+    width:36px; height:36px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,0.3);
+    background:rgba(255,255,255,0.06);
+    color:#fff; font-size:15px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:background .2s;
+  }
+  #detail-close:hover{ background:rgba(255,255,255,0.18); }
+
+  #detail-eyebrow{
+    font-size:12px; font-weight:800; letter-spacing:.24em; text-transform:uppercase;
+    color:var(--teal); margin-bottom:12px;
+  }
+  #detail-title{
+    font-size:clamp(24px,3vw,34px); font-weight:800; color:#fff; line-height:1.15;
+    margin-bottom:18px;
+  }
+  #detail-lede{
+    font-size:17px; font-weight:600; color:#fff; line-height:1.5;
+    margin-bottom:16px;
+  }
+  #detail-body p{
+    font-size:15px; line-height:1.7; color:rgba(255,255,255,0.85);
+    margin-bottom:18px;
+  }
+  #detail-body ul{ list-style:none; margin-bottom:20px; }
+  #detail-body li{
+    font-size:14.5px; line-height:1.6; color:rgba(255,255,255,0.85);
+    padding-left:20px; position:relative; margin-bottom:10px;
+  }
+  #detail-body li::before{
+    content:''; position:absolute; left:0; top:8px;
+    width:6px; height:6px; border-radius:50%; background:var(--teal);
+  }
+  .motion-table{ width:100%; border-collapse:collapse; margin-bottom:20px; }
+  .motion-table td{
+    padding:14px 0; border-bottom:1px solid rgba(255,255,255,0.12);
+    font-size:14.5px; color:rgba(255,255,255,0.85); vertical-align:top;
+  }
+  .motion-table td:first-child{
+    width:130px; font-weight:800; color:var(--teal); letter-spacing:.08em;
+    white-space:nowrap;
+  }
+  .detail-banner{
+    margin-top:8px;
+    padding:20px 24px;
+    border-left:3px solid var(--teal);
+    background:rgba(111,203,208,0.08);
+    font-size:14.5px; line-height:1.6; color:#fff; font-weight:600;
+  }
+
+  @media (max-width:600px){
+    #detail-modal{ padding:0; }
+    #detail-card{ max-width:100%; height:100%; max-height:100%; border-radius:0; padding:70px 24px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="page-label">
+  <span class="eyebrow">Qui Neque eu Duis</span>
+  <span class="headline">Fugiat Qui</span>
+</div>
+
+<div id="panels">
+
+  <section class="panel" data-key="yesterday">
+    <div class="panel-bg" style="background-image:url('bg/Yesterday.jpg')"></div>
+    <div class="panel-scrim"></div>
+    <div class="panel-inner">
+      <div class="panel-icon">
+        <svg viewBox="0 0 64 64"><path d="m62 57h-5v-4c0-.553-.447-1-1-1h-5.234l2.091-3.485c.158-.264.187-.586.076-.873l-3.921-10.203c-.67-1.729-2.144-2.942-3.906-3.31.586-5.704.893-11.459.893-17.128 0-1.415-.098-2.809-.291-4.144-1.207-8.308-5.785-12.756-9.73-12.857-2.529.057-5.102 1.925-6.983 5h-6.083c-.204-1.218-.773-2.347-1.668-3.251-1.14-1.128-2.646-1.749-4.243-1.749h-10.001c-.553 0-1 .447-1 1v27.915l-5 29.085v5c0 .553.447 1 1 1h60c.553 0 1-.447 1-1v-5c0-.553-.447-1-1-1zm-7 0h-39v-3h39zm-49.799 0 8.799-6.092v6.092h-8.798zm2.799-50h4.774l-4.774 5.37zm19.938 0c-.768 1.734-1.334 3.723-1.647 5.857-.193 1.334-.291 2.728-.291 4.143 0 3.693.14 7.383.383 11h-3.472c-.204-1.218-.773-2.347-1.668-3.251-1.14-1.128-2.646-1.749-4.243-1.749h-1v-16zm15.884 7c.107.979.178 1.979.178 3 0 5.921-.988 18.005-.988 18.009-.663 6.019-1.477 10.316-1.822 11.991h-2.19v-10c0-.812-.316-1.566-.873-2.107-.561-.576-1.315-.893-2.127-.893-1.654 0-3 1.346-3 3v10h-2.19c-.347-1.687-1.17-6.027-1.835-12.108-.228-2.094-.403-4.044-.537-5.966-.29-3.907-.438-7.92-.438-11.926 0-1.022.071-2.022.179-3zm-8.822 38v-15c0-.552.448-1 1-1 .267 0 .514.103.713.307.185.18.287.427.287.693v15zm-5.523 0 1.2-3h2.323v3zm-5.911 0-2.458-4.097 3.744-9.742c.395-1.021 1.237-1.756 2.25-2.034.741 6.407 1.607 10.642 1.855 11.787l-1.634 4.085h-3.757zm-15.566-36h4.773l-4.773 5.37zm6-2h-4.773l4.773-5.37zm0 3.63v5.37h-4.774zm-6 7.37h9c1.066 0 2.073.416 2.829 1.163.514.519.87 1.15 1.046 1.837h-12.875zm6 23h-7.785l7.785-6.799zm-6.354-10 6.354-6.536v6.536h-6.353zm8.354-8h10.517c.102 1.337.226 2.708.372 4.128-1.758.369-3.232 1.582-3.902 3.313l-3.92 10.2c-.11.287-.082.609.076.873l2.091 3.485h-5.234zm23 19h2.323l1.2 3h-3.523zm-31.158-19h4.791l-5.824 5.992zm-1.724 10h6.217l-7.319 6.392zm-1.724 10h7.405l-8.409 5.821zm42.753-11.842 3.745 9.745-2.458 4.097h-3.757l-1.634-4.085c.248-1.145 1.114-5.38 1.855-11.787 1.015.279 1.855 1.012 2.249 2.03zm-11.172-36.158c2.854.073 6.331 3.807 7.557 10h-15.047c.41-2.072 1.061-3.966 1.937-5.511 1.529-2.726 3.676-4.446 5.553-4.489zm-27.975 0h9c1.066 0 2.073.416 2.829 1.163.514.519.87 1.15 1.046 1.837h-12.875zm53 60h-58v-3h58z"/><path d="m36 28c2.757 0 5-2.243 5-5s-2.243-5-5-5-5 2.243-5 5 2.243 5 5 5zm0-8c1.654 0 3 1.346 3 3s-1.346 3-3 3-3-1.346-3-3 1.346-3 3-3z"/></svg>
+      </div>
+      <div class="panel-eyebrow">Voluptate</div>
+      <div class="panel-title">Adipiscing</div>
+      <div class="panel-hint">Vitae eu officia &rarr;</div>
+      <div class="panel-detail">
+        <p>Et exercitation, laboris nec labore consectetur — sem sem sem incididunt fugiat.</p>
+        <ul>
+          <li>Nulla reprehenderit nec aenean eu integer</li>
+          <li>Adipiscing exercitation irure nec incididunt</li>
+          <li>Pellentesque dolore nec irure sem felis</li>
+          <li>Incididunt-nec reprehenderit</li>
+          <li>Lorem officia eu dolor nec reprehenderit occaecat</li>
+        </ul>
+        <button class="panel-expand-btn" data-open="yesterday">Esse est sunt irure</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" data-key="today">
+    <div class="panel-bg" style="background-image:url('bg/Today.jpg')"></div>
+
+    <div class="gap-caption">Fugiat Qui</div>
+
+    <div class="comet-stage">
+      <div class="comet-frame">
+        <div class="comet-reveal">
+          <img src="comet-tail.webp" alt="">
+          <div class="comet-node" style="left:20.9%; top:55.3%;">
+            <span class="dot"></span>
+            <span class="label">Magna</span>
+            <span class="sub">Proident ipsum EU integer incididunt dolor</span>
+          </div>
+          <div class="comet-node" style="left:44.9%; top:29.8%;">
+            <span class="dot"></span>
+            <span class="label">Pariatur</span>
+            <span class="sub">Magna adipiscing, mollit nec incididunt</span>
+          </div>
+          <div class="comet-node" style="left:64.6%; top:30.8%;">
+            <span class="dot"></span>
+            <span class="label">Irure</span>
+            <span class="sub">Anim adipiscing nisi amet EU-pretium voluptate</span>
+          </div>
+          <div class="comet-node" style="left:84.9%; top:48.9%;">
+            <span class="dot"></span>
+            <span class="label">Vitae</span>
+            <span class="sub">Neque duis minim aliqua est incididunt</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-inner">
+      <div class="panel-icon">
+        <svg viewBox="0 0 48 48"><path d="m25.364 32.6a.75.75 0 0 0 -.3 1.017 4.5 4.5 0 0 1 .545 2.627 13.758 13.758 0 0 1 -1.609 4.276c-.127-.236-.264-.5-.4-.784a11.506 11.506 0 0 1 -1.2-3.5 4.487 4.487 0 0 1 .546-2.626.75.75 0 0 0 -1.318-.716 5.979 5.979 0 0 0 -.719 3.508 12.79 12.79 0 0 0 1.341 3.998c.565 1.152 1.093 2 1.115 2.031a.751.751 0 0 0 .635.351.748.748 0 0 0 .635-.352c.09-.142 2.181-3.5 2.463-6.021a5.994 5.994 0 0 0 -.717-3.508.751.751 0 0 0 -1.017-.301z"/><path d="m31.744 33.821a.754.754 0 0 0 .494.185.763.763 0 0 0 .15-.015.752.752 0 0 0 .526-.409 13.7 13.7 0 0 0 .729-7.979 18.183 18.183 0 0 0 -.891-3.3.75.75 0 1 0 -1.4.551 16.684 16.684 0 0 1 .812 3.025 13.093 13.093 0 0 1 -.264 6.088l-3.273-2.861c1.1-3.637 3.364-12.391 1.945-18.776a20.331 20.331 0 0 0 -6.087-10.152.749.749 0 0 0 -.962-.007 19.5 19.5 0 0 0 -6.1 10.174c-1.337 6.524.872 15.157 1.951 18.761l-3.274 2.864a13.1 13.1 0 0 1 -.264-6.088 13.3 13.3 0 0 1 .933-2.991.751.751 0 0 0 -1.368-.618 14.859 14.859 0 0 0 -1.044 3.327 13.706 13.706 0 0 0 .729 7.98.752.752 0 0 0 .526.409.763.763 0 0 0 .15.015.754.754 0 0 0 .494-.185l3.61-3.154.041.118a.75.75 0 0 0 .437.453 11.5 11.5 0 0 0 3.656.711 11.479 11.479 0 0 0 3.656-.709.751.751 0 0 0 .437-.452l.041-.119zm-8.24-3.4a21.792 21.792 0 0 1 -.268-3.5 14.539 14.539 0 0 1 .764-5.378 14.539 14.539 0 0 1 .764 5.368 21.914 21.914 0 0 1 -.267 3.5c-.166.012-.33.031-.5.031s-.327-.014-.497-.026zm2.553-.259a24.223 24.223 0 0 0 .207-3.246c0-1.185-.109-7.1-2.264-7.1s-2.264 5.911-2.264 7.1a24.062 24.062 0 0 0 .208 3.246c-.291-.074-.553-.147-.734-.206-.646-1.984-3.778-12.189-2.319-19.3a18.084 18.084 0 0 1 5.1-8.875 20.6 20.6 0 0 1 3.723 5.107 6.071 6.071 0 0 1 -3.714 1.295 5.987 5.987 0 0 1 -2.51-.55.75.75 0 1 0 -.624 1.367 7.479 7.479 0 0 0 3.134.683 7.633 7.633 0 0 0 4.355-1.395 15.27 15.27 0 0 1 .758 2.37c1.539 6.927-1.666 17.293-2.321 19.293-.181.059-.444.133-.735.206z"/><path d="m24 10.131a4.034 4.034 0 1 0 4.034 4.034 4.038 4.038 0 0 0 -4.034-4.034zm0 6.569a2.534 2.534 0 1 1 2.534-2.534 2.537 2.537 0 0 1 -2.534 2.534z"/><path d="m42.54 40.261a5.359 5.359 0 0 0 -3.642 1.43 3.49 3.49 0 0 0 -2.679-.8 5.037 5.037 0 0 0 -4.638-3.167 4.885 4.885 0 0 0 -1.565.256 5.981 5.981 0 0 0 -.474-2.331.75.75 0 0 0 -1.381.585 4.535 4.535 0 0 1 .216 2.873.75.75 0 0 0 1.17.79 3.425 3.425 0 0 1 2.034-.673 3.563 3.563 0 0 1 3.414 2.732.75.75 0 0 0 .958.528 2.1 2.1 0 0 1 .653-.118 2.169 2.169 0 0 1 1.712.868.748.748 0 0 0 .586.291.676.676 0 0 0 .592-.281 3.894 3.894 0 0 1 3.044-1.482 4.044 4.044 0 0 1 3.96 4.113 4.262 4.262 0 0 1 -.163 1.171.752.752 0 0 0 .515.928.771.771 0 0 0 .207.028.749.749 0 0 0 .72-.543 5.738 5.738 0 0 0 .221-1.585 5.545 5.545 0 0 0 -5.46-5.613z"/><path d="m19.439 35.25a.751.751 0 0 0 -.982.4 5.979 5.979 0 0 0 -.473 2.33 4.894 4.894 0 0 0 -1.565-.256 5.037 5.037 0 0 0 -4.638 3.167 3.5 3.5 0 0 0 -2.679.8 5.359 5.359 0 0 0 -3.642-1.43 5.545 5.545 0 0 0 -5.46 5.613 5.738 5.738 0 0 0 .221 1.584.749.749 0 0 0 .72.542.771.771 0 0 0 .207-.028.752.752 0 0 0 .515-.928 4.262 4.262 0 0 1 -.163-1.17 4.044 4.044 0 0 1 3.96-4.113 3.894 3.894 0 0 1 3.04 1.482.708.708 0 0 0 .592.281.748.748 0 0 0 .586-.291 2.169 2.169 0 0 1 1.712-.868 2.1 2.1 0 0 1 .653.118.75.75 0 0 0 .958-.528 3.563 3.563 0 0 1 3.414-2.732 3.42 3.42 0 0 1 2.033.673.75.75 0 0 0 1.171-.79 4.542 4.542 0 0 1 .215-2.873.75.75 0 0 0 -.395-.983z"/></svg>
+      </div>
+      <div class="panel-eyebrow">Massa</div>
+      <div class="panel-title">Tincidunt</div>
+      <div class="panel-hint">Vitae eu officia &rarr;</div>
+      <div class="panel-detail">
+        <button class="panel-expand-btn" data-open="today">Esse est sunt irure</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" data-key="tomorrow">
+    <div class="panel-bg" style="background-image:url('bg/Tomorrow.jpg')"></div>
+    <div class="panel-scrim"></div>
+    <div class="panel-inner">
+      <div class="panel-icon">
+        <svg viewBox="0 0 512.001 512.001"><path d="M268.662,243.351c-3.91-3.91-10.24-3.91-14.15,0c-3.9,3.9-3.9,10.23,0,14.14c3.91,3.9,10.24,3.9,14.15,0 C272.562,253.581,272.562,247.251,268.662,243.351z"/><path d="M395.933,116.07c-19.54-19.539-51.172-19.54-70.713,0c-19.489,19.489-19.49,51.209,0.003,70.714 c19.496,19.484,51.216,19.492,70.71-0.002C415.471,167.244,415.475,135.611,395.933,116.07z M381.791,172.639 c-11.693,11.694-30.727,11.694-42.426,0.002c-11.695-11.702-11.696-30.736-0.002-42.429c11.723-11.723,30.703-11.725,42.428,0 C393.514,141.934,393.516,160.915,381.791,172.639z"/><path d="M509.07,2.929c-1.964-1.963-4.644-3.027-7.43-2.922c-2.261,0.081-56.096,2.245-120.091,24.864 c-51.28,18.106-94.023,44.029-127.042,77.049c-7.399,7.399-14.599,15.245-21.488,23.396c-32.648-19.218-58.81-13.192-75.349-4.341 c-38.081,20.38-61.652,75.716-61.652,115.296c0.003,4.044,2.44,7.691,6.176,9.238c1.237,0.513,2.537,0.762,3.825,0.762 c2.603,0,5.16-1.017,7.073-2.929c20.083-20.083,44.854-18.827,52.946-17.763l3.502,3.502c-6.892,16.4-12.444,32.708-16.516,48.569 c-1.47,5.74-0.974,11.814,1.211,17.37c-9.628,4.437-18.917,10.952-27.005,19.04c-25.741,25.742-30.968,88.476-31.178,91.134 c-0.23,2.917,0.828,5.789,2.897,7.858c1.883,1.882,4.43,2.929,7.07,2.929c0.262,0,0.525-0.01,0.788-0.031 c2.658-0.209,65.394-5.436,91.135-31.177c8.085-8.085,14.599-17.373,19.036-26.999c5.882,2.313,11.936,2.598,17.38,1.203 c15.854-4.071,32.16-9.621,48.562-16.514l3.502,3.502c1.063,8.093,2.319,32.864-17.763,52.945 c-2.859,2.86-3.715,7.161-2.167,10.897c1.547,3.737,5.193,6.173,9.238,6.173c39.58,0,94.915-23.571,115.295-61.652 c8.851-16.537,14.877-42.699-4.341-75.348c8.147-6.886,15.994-14.086,23.396-21.488c33.02-33.02,58.942-75.763,77.048-127.039 c22.62-63.998,24.783-117.834,24.864-120.094C512.092,7.584,511.033,4.893,509.07,2.929z M118.376,214.762 c6.212-30.063,24.255-63.052,48.735-76.154c16.359-8.754,34.24-7.896,53.252,2.511c-16.197,21.302-30.278,44.252-42.015,68.487 c-0.149-0.092-1.949-2.355-5.293-3.109C171.68,206.186,145.221,200.495,118.376,214.762z M183.8,370.63 c-13.75,13.75-46.005,21.002-66.392,23.963c2.962-20.388,10.215-52.642,23.964-66.391c7.7-7.7,16.628-13.538,25.602-16.826 l33.652,33.652C197.338,354.002,191.501,362.93,183.8,370.63z M229.39,339.603c-2.894,0.741-6.246-0.347-8.738-2.835 c-12.937-12.937-17.998-17.998-19.586-19.585c-2.912-2.912-10.053-10.053-25.826-25.827c-2.494-2.499-3.582-5.85-2.843-8.739 c3.203-12.474,7.392-25.272,12.486-38.193l82.695,82.695C254.655,332.214,241.859,336.402,229.39,339.603z M373.394,344.891 c-13.102,24.479-46.09,42.523-76.152,48.734c9.585-18.037,11.698-40.998,8.196-54.921c-0.813-3.234-2.923-4.86-3.041-5.051 c24.233-11.737,47.182-25.818,68.486-42.015C381.29,310.652,382.147,328.535,373.394,344.891z M395.94,243.35 c-9.011,9.01-18.714,17.715-28.84,25.872c-24.342,19.6-51.134,36.202-79.718,49.418l-94.02-94.018 c13.216-28.586,29.818-55.378,49.416-79.717c8.164-10.133,16.868-19.837,25.875-28.843 c29.625-29.626,67.859-53.204,113.671-70.176l83.792,83.792C449.146,175.489,425.568,213.723,395.94,243.35z M473.311,108.587 l-69.896-69.896c38.081-11.828,71.21-16.257,87.746-17.849C489.568,37.381,485.138,70.51,473.311,108.587z"/><path d="M240.371,413.049c-3.907-3.905-10.239-3.903-14.143,0.002l-28.28,28.29c-3.904,3.906-3.903,10.238,0.002,14.142 c3.907,3.904,10.239,3.904,14.143-0.002l28.28-28.29C244.277,423.285,244.276,416.953,240.371,413.049z"/><path d="M98.954,271.631c-3.904-3.906-10.235-3.906-14.142-0.002l-28.29,28.28c-3.906,3.904-3.907,10.236-0.003,14.142 c3.903,3.904,10.234,3.908,14.142,0.002l28.29-28.28C102.857,281.869,102.858,275.537,98.954,271.631z"/><path d="M169.663,427.2c-3.903-3.905-10.236-3.905-14.142-0.001l-67.74,67.73c-3.906,3.905-3.906,10.237-0.001,14.142 c3.903,3.905,10.236,3.907,14.142,0.001l67.74-67.73C173.568,437.437,173.568,431.105,169.663,427.2z"/><path d="M89.663,427.2c-3.904-3.905-10.237-3.905-14.142-0.001l-67.74,67.73c-3.906,3.905-3.906,10.237-0.001,14.142 c3.903,3.905,10.236,3.907,14.142,0.001l67.74-67.73C93.568,437.437,93.568,431.105,89.663,427.2z"/><path d="M84.802,342.338c-3.904-3.904-10.237-3.904-14.142,0.001l-67.73,67.74c-3.905,3.906-3.905,10.237,0.001,14.143 c3.905,3.905,10.237,3.905,14.142-0.001l67.73-67.74C88.708,352.575,88.708,346.244,84.802,342.338z"/><path d="M311.083,200.919c-3.906-3.905-10.236-3.905-14.143,0l-14.14,14.14c-3.905,3.905-3.905,10.237,0,14.143 c3.906,3.905,10.237,3.905,14.143,0l14.14-14.14C314.988,211.157,314.988,204.825,311.083,200.919z"/></svg>
+      </div>
+      <div class="panel-eyebrow">Proident</div>
+      <div class="panel-title">Mollit</div>
+      <div class="panel-hint">Vitae eu officia &rarr;</div>
+      <div class="panel-detail">
+        <p>EU dapibus eu deserunt incididunt incididunt duis exercitation integer dolor.</p>
+        <ul>
+          <li>EU deserunt nisi elit consequat nec voluptate</li>
+          <li>Tincidunt mollit, EU, elit nec pretium</li>
+          <li>Incididunt commodo, pellentesque nec occaecat</li>
+          <li>Consectetur dolor nec consectetur voluptate</li>
+        </ul>
+        <button class="panel-expand-btn" data-open="tomorrow">Esse est sunt irure</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div id="detail-modal">
+  <div id="detail-card">
+    <button id="detail-close" aria-label="Close">✕</button>
+    <div id="detail-eyebrow"></div>
+    <div id="detail-title"></div>
+    <div id="detail-lede"></div>
+    <div id="detail-body"></div>
+  </div>
+</div>
+
+<script>
+  const panelsEl = document.getElementById('panels');
+  const panels = Array.from(document.querySelectorAll('.panel'));
+  const isTouch = window.matchMedia('(hover: none)').matches;
+
+  function setActive(panel){
+    panels.forEach(p => p.classList.toggle('is-active', p === panel));
+    panelsEl.classList.add('hovering');
+  }
+  function clearActive(){
+    panels.forEach(p => p.classList.remove('is-active'));
+    panelsEl.classList.remove('hovering');
+  }
+
+  if (!isTouch){
+    panels.forEach(p => {
+      p.addEventListener('mouseenter', () => setActive(p));
+    });
+    panelsEl.addEventListener('mouseleave', clearActive);
+  } else {
+    // Touch: tap once to expand, tap again (or tap the button) to open full story
+    panels.forEach(p => {
+      p.addEventListener('click', (e) => {
+        if (e.target.closest('.panel-expand-btn')) return;
+        if (p.classList.contains('is-active')){
+          return;
+        }
+        setActive(p);
+      });
+    });
+  }
+
+  const DETAIL = {
+    yesterday: {
+      eyebrow: 'Voluptate — Adipiscing',
+      title: 'Et exercitation, laboris nec labore consectetur — sem sem sem incididunt fugiat.',
+      lede: '',
+      body: `
+        <p>Voluptate incididunt est sed eu EU reprehenderit: reprehenderit velit dapibus eu elit deserunt pellentesque dapibus reprehenderit, exercitation irure, dolore nec pariatur sem felis. Massa commodo ultricies occaecat nec pariatur, sem elit felis pariatur incididunt nec cupidatat eu vitae.</p>
+        <ul>
+          <li>Nulla reprehenderit nec aenean eu integer</li>
+          <li>Adipiscing exercitation irure nec incididunt</li>
+          <li>Pellentesque dolore nec irure sem felis</li>
+          <li>Incididunt-nec reprehenderit</li>
+          <li>Lorem officia eu dolor nec reprehenderit occaecat</li>
+        </ul>
+        <div class="detail-banner">Et labore EU sed proident. Est ultricies non et eu anim duis consectetur nisi incididunt, incididunt occaecat fugiat.</div>
+      `
+    },
+    today: {
+      eyebrow: 'Massa — Tincidunt',
+      title: 'Et anim EU tincidunt nisi proident occaecat fugiat.',
+      lede: '',
+      body: `
+        <p>Massa et est donec neque eu est irure. Est pellentesque et do tempor fugiat excepteur ullamco EU sed quam. Id et labore adipiscing nostrud vitae ipsum eu magna, non eu pariatur, duis eu irure nec non eu vitae incididunt incididunt aliqua est incididunt.</p>
+        <table class="motion-table">
+          <tr><td>Magna</td><td>Proident est reprehenderit duis veniam duis nec consectetur aliqua ipsum EU sed mollit incididunt occaecat dolor.</td></tr>
+          <tr><td>Pariatur</td><td>Magna adipiscing, mollit, adipiscing, consequat nec incididunt ligula est cillum excepteur.</td></tr>
+          <tr><td>Irure</td><td>Anim pariatur reprehenderit nisi amet EU-pretium voluptate, consequat, deserunt nec consectetur.</td></tr>
+          <tr><td>Vitae</td><td>Neque duis minim, aenean occaecat eu deserunt nec mauris aliqua incididunt aliqua est incididunt.</td></tr>
+        </table>
+        <p style="font-weight:700;color:#fff;margin-bottom:10px;">Occaecat deserunt deserunt</p>
+        <ul>
+          <li>Exercitation aliqua nec incididunt</li>
+          <li>Excepteur occaecat nec deserunt consectetur</li>
+          <li>Excepteur voluptate adipiscing nec consectetur</li>
+          <li>Proident incididunt consectetur reprehenderit</li>
+        </ul>
+        <div class="detail-banner">Est eiusmod aliquip et do tempor ullamco EU sed mollit dolor. Id et ullamco est pellentesque sed mollit duis dolor deserunt, consectetur nec adipiscing aliqua est incididunt.</div>
+      `
+    },
+    tomorrow: {
+      eyebrow: 'Proident — Mollit',
+      title: 'EU dapibus eu deserunt incididunt incididunt duis exercitation integer dolor.',
+      lede: '',
+      body: `
+        <p>Proident et sem fugiat "quis EU". Id et est neque eu minim EU dapibus enim eu non est pellentesque occaecat, pariatur nec pariatur — esse incididunt deserunt nisi consequat, voluptate, deserunt nec consectetur.</p>
+        <ul>
+          <li>EU deserunt nisi elit consequat nec voluptate</li>
+          <li>Tincidunt mollit, EU, elit nec pretium</li>
+          <li>Incididunt commodo, pellentesque nec occaecat</li>
+          <li>Proident incididunt incididunt veniam quam pariatur voluptate</li>
+          <li>Consectetur dolor nec consectetur consectetur voluptate</li>
+        </ul>
+        <div class="detail-banner">EU velit sunt ut qui eu consectetur eu eu incididunt incididunt — exercitation proident, voluptate nec excepteur dolor eu vitae.</div>
+      `
+    }
+  };
+
+  const modal = document.getElementById('detail-modal');
+  const modalEyebrow = document.getElementById('detail-eyebrow');
+  const modalTitle = document.getElementById('detail-title');
+  const modalLede = document.getElementById('detail-lede');
+  const modalBody = document.getElementById('detail-body');
+
+  function openDetail(key){
+    const d = DETAIL[key];
+    if (!d) return;
+    modalEyebrow.textContent = d.eyebrow;
+    modalTitle.textContent = d.title;
+    modalLede.textContent = d.lede || '';
+    modalLede.style.display = d.lede ? 'block' : 'none';
+    modalBody.innerHTML = d.body;
+    modal.classList.add('open');
+  }
+  function closeDetail(){
+    modal.classList.remove('open');
+  }
+
+  document.querySelectorAll('[data-open]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openDetail(btn.getAttribute('data-open'));
+    });
+  });
+  document.getElementById('detail-close').addEventListener('click', closeDetail);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeDetail(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(); });
+</script>
+
+</body>
+</html>

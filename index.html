@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="The design and illustration portfolio of Megan Methven.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Megan Methven — Design & Illustration</title>
+  <link rel="preload" href="fonts/encode-sans-condensed-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="portfolio.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header-bar"><div class="site-header shell">
+    <a class="wordmark" href="#top"><img src="art/logo.webp" alt="" width="56" height="56"><span>Megan Methven</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#illustrations">Illustrations</a>
+      <a href="#packaging">Packaging</a>
+      <a href="#work">Print &amp; Digital</a>
+      <a href="#motion">Videos</a>
+      <a href="#action-log">Action Log</a>
+      <a href="#fmp">FMP</a>
+      <a href="#vibe-coding">Vibe Coding</a>
+    </nav>
+  </div></header>
+  <main id="main">
+    <section class="hero shell" aria-label="Megan Methven">
+      <img class="hero-portrait" src="art/portrait-splash.webp" alt="Self-portrait by Megan Methven surrounded by her full watercolour splash" width="3482" height="1424" fetchpriority="high">
+      <blockquote>
+        <p>“You can't use up creativity.<br class="quote-break"> The more you use, the more you have.”</p>
+        <cite>— Maya Angelou</cite>
+      </blockquote>
+    </section>
+
+    <section class="section" id="illustrations">
+      <div class="shell">
+        <div class="section-heading"><h2>Illustrations</h2></div>
+        <div class="work-grid featured-pair" id="featured-grid"></div>
+        <div class="work-grid" id="illustration-grid"></div>
+      </div>
+      <section class="image-carousel" id="forestry" aria-labelledby="forestry-heading" aria-roledescription="carousel">
+        <div class="image-carousel-header shell">
+          <h3 id="forestry-heading">Forestry illustrations</h3>
+          <span class="image-carousel-count" role="status"></span>
+        </div>
+        <div class="image-carousel-stage">
+          <div class="image-carousel-controls">
+            <button type="button" aria-label="Previous illustration" aria-controls="forestry-track"></button>
+            <button type="button" aria-label="Next illustration" aria-controls="forestry-track"></button>
+          </div>
+          <div class="image-carousel-track" id="forestry-track"></div>
+        </div>
+      </section>
+      <section class="illustration-video" id="dj-roach" aria-labelledby="dj-roach-heading">
+        <div class="shell">
+          <h3 class="illustration-video-title" id="dj-roach-heading">DJ Roach</h3>
+          <div id="dj-roach-player"></div>
+        </div>
+      </section>
+    </section>
+
+    <section class="section shell" id="packaging">
+      <div class="section-heading">
+        <h2>Packaging &amp; Label Design</h2>
+        <a class="project-reference" href="#beekem">View Beekem ↑</a>
+      </div>
+      <div class="work-grid" id="packaging-grid"></div>
+    </section>
+
+    <section class="section shell" id="work">
+      <div class="section-heading"><h2>Print &amp; Digital Design</h2></div>
+      <div class="work-grid" id="work-grid"></div>
+      <section class="waste-management" aria-label="Waste management artwork">
+        <section class="image-carousel" id="waste-illustrations" aria-labelledby="waste-illustrations-heading" aria-roledescription="carousel">
+          <div class="image-carousel-header">
+            <h3 id="waste-illustrations-heading">Waste management illustrations</h3>
+            <span class="image-carousel-count" role="status"></span>
+          </div>
+          <div class="image-carousel-stage">
+            <div class="image-carousel-controls">
+              <button type="button" aria-label="Previous waste management illustration" aria-controls="waste-illustrations-track"></button>
+              <button type="button" aria-label="Next waste management illustration" aria-controls="waste-illustrations-track"></button>
+            </div>
+            <div class="image-carousel-track" id="waste-illustrations-track"></div>
+          </div>
+        </section>
+        <div id="waste-poster-display"></div>
+      </section>
+    </section>
+
+    <section class="motion" id="motion">
+      <div class="shell section">
+        <div class="section-heading"><h2>CMO Promotional Material</h2></div>
+        <div class="video-grid" id="video-grid"></div>
+      </div>
+    </section>
+
+    <section class="section shell" id="action-log">
+      <div class="section-heading">
+        <h2>UX/UI Design: Action Log</h2>
+        <p class="project-description ux-description">The Action Log gives forestry compliance teams one place to track corrective actions from audits and site visits. Teams can see what’s due, review supporting evidence, and follow each action through to closure.</p>
+      </div>
+      <p class="prototype-intro"><a href="prototypes/index.html" target="_blank" rel="noopener">Open the Action Log demo in a new tab</a></p>
+      <iframe class="prototype-frame" src="prototypes/index.html" title="Interactive Action Log prototype" loading="lazy"></iframe>
+    </section>
+
+    <section class="section shell" id="fmp">
+      <div class="section-heading">
+        <h2>UX/UI Design: FMP <span>(Forest Management Plan)</span></h2>
+        <p class="project-description ux-description">The Forest Management Plan helps forestry teams organise how each concession is managed. It supports creating working circles, defining their parameters, and scheduling activities.</p>
+      </div>
+      <p class="prototype-intro"><a href="prototypes/index.html?view=fmp" target="_blank" rel="noopener">Open the Forest Management Plan demo in a new tab</a></p>
+      <iframe class="prototype-frame" src="prototypes/index.html?view=fmp" title="Interactive Forest Management Plan prototype" loading="lazy"></iframe>
+    </section>
+
+    <section class="section shell" id="vibe-coding" aria-labelledby="vibe-coding-heading">
+      <div class="section-heading"><h2 id="vibe-coding-heading">Vibe Coding</h2></div>
+      <article class="vibe-example">
+        <div class="vibe-example-header">
+          <h3>Interactive Microsite</h3>
+        </div>
+        <div class="vibe-preview-panel">
+          <img class="vibe-preview" src="vibe/microsite/02-chasm/bg/Today.jpg" alt="A blue and violet light spans a rocky chasm in the interactive microsite" width="1920" height="1080" loading="lazy" decoding="async">
+          <a class="vibe-open" href="vibe/microsite/index.html" target="_blank" rel="noopener">
+            <svg class="vibe-open-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
+              <circle cx="12" cy="12" r="2.8"/>
+            </svg>
+            <span>Open in New Tab</span>
+          </a>
+        </div>
+      </article>
+      <article class="vibe-example">
+        <div class="vibe-example-header">
+          <h3>Interactive Cube Presentation</h3>
+        </div>
+        <div class="vibe-preview-panel">
+          <img class="vibe-preview" src="vibe/presentation/assets/vpd-cover-loop-poster.jpg" alt="A luminous cube with intersecting coloured light trails" width="1600" height="902" loading="lazy" decoding="async">
+          <a class="vibe-open" href="vibe/presentation/index.html" target="_blank" rel="noopener">
+            <svg class="vibe-open-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
+              <circle cx="12" cy="12" r="2.8"/>
+            </svg>
+            <span>Open in New Tab</span>
+          </a>
+        </div>
+      </article>
+    </section>
+  </main>
+  <footer class="site-footer shell"><span>© Megan Methven</span><a href="mailto:megantcn@gmail.com">megantcn@gmail.com</a><a href="privacy.html">Privacy Notice</a><a href="#top">Back to top ↑</a></footer>
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-label">
+    <div class="lightbox-bar">
+      <p id="lightbox-label"></p>
+      <button type="button" class="close" aria-label="Close artwork" autofocus>×</button>
+    </div>
+    <img alt="">
+  </dialog>
+</body>
+</html>
+
+

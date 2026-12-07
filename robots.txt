@@ -1,0 +1,8 @@
+# AI training and dataset crawlers. Serve this file at the hostname root.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: __usage_ai-training
+Disallow: /

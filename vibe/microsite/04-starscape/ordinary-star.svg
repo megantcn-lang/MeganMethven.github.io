@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 130.11 130.11">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: url(#radial-gradient);
+      }
+
+      .cls-1, .cls-2, .cls-3 {
+        mix-blend-mode: screen;
+      }
+
+      .cls-4 {
+        isolation: isolate;
+      }
+
+      .cls-2 {
+        fill: url(#radial-gradient-3);
+      }
+
+      .cls-3 {
+        fill: url(#radial-gradient-2);
+      }
+    </style>
+    <radialGradient id="radial-gradient" cx="1279.42" cy="2597.48" fx="1279.42" fy="2597.48" r="36.6" gradientTransform="translate(997.06 -2676.32) rotate(45)" gradientUnits="userSpaceOnUse">
+      <stop offset=".21" stop-color="#fff"/>
+      <stop offset=".35" stop-color="#d8c3f7" stop-opacity=".76"/>
+      <stop offset=".53" stop-color="#ac7eee" stop-opacity=".5"/>
+      <stop offset=".69" stop-color="#8948e8" stop-opacity=".28"/>
+      <stop offset=".82" stop-color="#7020e3" stop-opacity=".13"/>
+      <stop offset=".93" stop-color="#6008e0" stop-opacity=".03"/>
+      <stop offset="1" stop-color="#5b00df" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="radial-gradient-2" cx="1557" cy="813.52" fx="1557" fy="813.52" r="36.61" gradientTransform="translate(-53.59 -1380.9) scale(.08 1.78)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".18" stop-color="#e3c3ff" stop-opacity=".76"/>
+      <stop offset=".4" stop-color="#c47eff" stop-opacity=".5"/>
+      <stop offset=".6" stop-color="#ab48ff" stop-opacity=".28"/>
+      <stop offset=".78" stop-color="#9920ff" stop-opacity=".13"/>
+      <stop offset=".92" stop-color="#8f08ff" stop-opacity=".03"/>
+      <stop offset="1" stop-color="#8b00ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="radial-gradient-3" cx="54790.73" cy="-1494.25" fx="54790.73" fy="-1494.25" r="36.61" gradientTransform="translate(-2590.82 -4110) rotate(90) scale(.08 1.78)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".18" stop-color="#decaff" stop-opacity=".76"/>
+      <stop offset=".4" stop-color="#b88eff" stop-opacity=".5"/>
+      <stop offset=".6" stop-color="#9b5eff" stop-opacity=".28"/>
+      <stop offset=".78" stop-color="#853bff" stop-opacity=".13"/>
+      <stop offset=".92" stop-color="#7826ff" stop-opacity=".03"/>
+      <stop offset="1" stop-color="#741fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g class="cls-4">
+    <g id="Layer_2" data-name="Layer 2">
+      <g id="Layer_1-2" data-name="Layer 1">
+        <g>
+          <circle class="cls-1" cx="65.05" cy="65.05" r="36.6" transform="translate(-26.95 65.05) rotate(-45)"/>
+          <path class="cls-3" d="M67.84,65.05c0,35.93-1.25,65.05-2.79,65.05s-2.79-29.13-2.79-65.05S63.51,0,65.05,0s2.79,29.13,2.79,65.05Z"/>
+          <path class="cls-2" d="M65.05,67.84c-35.93,0-65.05-1.25-65.05-2.79s29.13-2.79,65.05-2.79,65.05,1.25,65.05,2.79-29.13,2.79-65.05,2.79Z"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" sizes="64x64" href="../../favicon.png">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Microsite</title>
+<style>
+  :root{
+    --void: #05040c;
+    --signal: #6fa8ff;
+    --cyan: #4fd8ff;
+  }
+  *{ box-sizing:border-box; }
+  html, body{
+    margin:0; padding:0;
+    background: var(--void);
+    font-family:'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    overscroll-behavior-y: none;
+  }
+  html{ scroll-behavior:smooth; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+  }
+
+  /* ---------- Chapters ---------- */
+  .chapter{
+    position:relative;
+    width:100vw;
+    height:100vh;
+    background: var(--void);
+    scroll-snap-align: start;
+    scroll-snap-stop: normal;
+  }
+  .chapter-inner{
+    position:absolute;
+    inset:0;
+    opacity:0;
+    transform: scale(0.97);
+    transition: opacity 0.5s linear, transform 0.5s linear;
+    will-change: opacity, transform;
+  }
+  .chapter-inner iframe{
+    display:block;
+    width:100%;
+    height:100%;
+    border:0;
+    background: var(--void);
+  }
+
+  #scroll-track{
+    scroll-snap-type: y proximity;
+    height:100vh;
+    overflow-y:auto;
+    overflow-x:hidden;
+  }
+
+  /* ---------- Nav dots ---------- */
+  #chapter-nav{
+    position:fixed;
+    right:22px;
+    top:50%;
+    transform:translateY(-50%);
+    z-index:200;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+  }
+  .nav-dot{
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    border:none;
+    background:transparent;
+    cursor:pointer;
+    padding:0;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .nav-dot::before{
+    content:"";
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    border:1.5px solid rgba(255,255,255,0.4);
+    background:rgba(255,255,255,0.05);
+    transition: all 0.35s cubic-bezier(.3,.7,.4,1);
+  }
+  .nav-dot:hover::before{
+    border-color:rgba(255,255,255,0.75);
+    transform:scale(1.15);
+  }
+  .nav-dot.active::before{
+    background: var(--cyan);
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(79,216,255,0.85);
+    transform:scale(1.45);
+  }
+  /* connecting rail behind the dots, filled up to the active step */
+  #chapter-nav::before{
+    content:"";
+    position:absolute;
+    left:50%; top:13px; bottom:13px;
+    width:1px;
+    background:rgba(255,255,255,0.14);
+    transform:translateX(-50%);
+    z-index:-1;
+  }
+  .nav-dot::after{
+    content:attr(data-label);
+    position:absolute;
+    right:32px;
+    top:50%;
+    transform:translateY(-50%) translateX(4px);
+    font-size:10.5px;
+    font-weight:500;
+    letter-spacing:0.04em;
+    white-space:nowrap;
+    color:#fff;
+    background:rgba(5,4,12,0.9);
+    border:1px solid rgba(255,255,255,0.12);
+    padding:5px 12px;
+    border-radius:6px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.2s ease, transform 0.2s ease;
+  }
+  .nav-dot:hover::after{ opacity:1; transform:translateY(-50%) translateX(0); }
+
+  /* ---------- top progress bar ---------- */
+  #progress-bar{
+    position:fixed;
+    top:0; left:0;
+    height:2.5px;
+    width:0%;
+    background: linear-gradient(90deg, var(--signal), var(--cyan));
+    z-index:210;
+    transition: width 0.08s linear;
+  }
+
+  /* ---------- scroll hint ---------- */
+  #scroll-hint{
+    position:fixed;
+    bottom:22px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:200;
+    color:rgba(255,255,255,0.6);
+    font-size:10.5px;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    transition:opacity 0.6s ease;
+    pointer-events:none;
+  }
+  #scroll-hint .chevron{
+    width:14px; height:8px;
+    border-left:1.5px solid rgba(255,255,255,0.55);
+    border-bottom:1.5px solid rgba(255,255,255,0.55);
+    transform:rotate(-45deg);
+    animation: bob 1.6s ease-in-out infinite;
+  }
+  @keyframes bob{
+    0%,100%{ transform:rotate(-45deg) translate(0,0); opacity:0.5; }
+    50%{ transform:rotate(-45deg) translate(-4px,-4px); opacity:1; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<nav id="chapter-nav">
+  <button class="nav-dot" data-index="0" data-label="Fugiat Qui"></button>
+  <button class="nav-dot" data-index="1" data-label="Est EU Fugiat Qui"></button>
+  <button class="nav-dot" data-index="2" data-label="Eget Velit"></button>
+</nav>
+
+<div id="scroll-hint">
+  <span>Tempor</span>
+  <span class="chevron"></span>
+</div>
+
+<div id="scroll-track">
+  <section class="chapter" data-index="0">
+    <div class="chapter-inner">
+      <iframe src="02-chasm/index.html" title="Fugiat Qui" loading="eager"></iframe>
+    </div>
+  </section>
+
+  <section class="chapter" data-index="1">
+    <div class="chapter-inner">
+      <iframe src="03-impact-gap/index.html" title="Est EU Fugiat Qui" loading="eager"></iframe>
+    </div>
+  </section>
+
+  <section class="chapter" data-index="2">
+    <div class="chapter-inner">
+      <iframe src="04-starscape/index.html" title="Nisi eu Pretium — Eget Velit" loading="eager"></iframe>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  const track = document.getElementById('scroll-track');
+  const chapters = Array.from(document.querySelectorAll('.chapter'));
+  const inners = chapters.map(c => c.querySelector('.chapter-inner'));
+  const dots = Array.from(document.querySelectorAll('.nav-dot'));
+  const progressBar = document.getElementById('progress-bar');
+  const scrollHint = document.getElementById('scroll-hint');
+
+  // Chapters whose on-load animations should replay every time they're
+  // scrolled onto (in either direction): the first two chapters.
+  const REPLAY_INDICES = [0, 1];
+  let lastActiveIndex = -1;
+
+  function replayChapter(i){
+    const iframe = chapters[i].querySelector('iframe');
+    if (!iframe) return;
+    const baseSrc = iframe.getAttribute('data-base-src') || iframe.src.split('?')[0];
+    iframe.setAttribute('data-base-src', baseSrc);
+    iframe.src = baseSrc + '?replay=' + Date.now();
+  }
+
+  function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+  function update(){
+    const vh = track.clientHeight;
+    const scrollTop = track.scrollTop;
+    let activeIndex = 0;
+    let bestVisibility = -1;
+
+    chapters.forEach((chapter, i) => {
+      const top = chapter.offsetTop - scrollTop;
+      // progress: 0 = perfectly filling viewport, 1 = fully scrolled past in either direction
+      const progress = clamp(Math.abs(top) / vh, 0, 1);
+      const opacity = 1 - progress;
+      const scale = 0.97 + (0.03 * opacity);
+
+      inners[i].style.opacity = opacity.toFixed(3);
+      inners[i].style.transform = 'scale(' + scale.toFixed(4) + ')';
+      inners[i].style.pointerEvents = opacity > 0.6 ? 'auto' : 'none';
+
+      if (opacity > bestVisibility){
+        bestVisibility = opacity;
+        activeIndex = i;
+      }
+    });
+
+    dots.forEach((d, i) => d.classList.toggle('active', i === activeIndex));
+
+    if (activeIndex !== lastActiveIndex){
+      if (REPLAY_INDICES.includes(activeIndex)){
+        replayChapter(activeIndex);
+      }
+      lastActiveIndex = activeIndex;
+    }
+
+    const maxScroll = track.scrollHeight - track.clientHeight;
+    const pct = maxScroll > 0 ? (scrollTop / maxScroll) * 100 : 0;
+    progressBar.style.width = pct + '%';
+
+    scrollHint.style.opacity = scrollTop > 40 ? '0' : '1';
+  }
+
+  let ticking = false;
+  track.addEventListener('scroll', function(){
+    if (!ticking){
+      requestAnimationFrame(function(){ update(); ticking = false; });
+      ticking = true;
+    }
+  }, { passive:true });
+
+  dots.forEach(dot => {
+    dot.addEventListener('click', function(){
+      const idx = parseInt(dot.getAttribute('data-index'), 10);
+      chapters[idx].scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+  });
+
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+
+</body>
+</html>
